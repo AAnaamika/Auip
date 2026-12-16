@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A private 21-day habit reset and reflection tracker.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="21-Day Reset">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>21-Day Reset Tracker</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#29384d;--text:#edf3fb;--muted:#9aabc0;--accent:#70d6ad;--accent2:#b6f0d6;--danger:#ff9b9b;--gold:#f3c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182b3b 0%,var(--bg) 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 50px}
+.wrap{max-width:920px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.top h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:7px 0}.sub{color:var(--muted);max-width:620px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:18px 0}.card{background:linear-gradient(145deg,rgba(24,38,58,.97),rgba(16,27,43,.97));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 12px 35px #0002}
+.card h2{font-size:17px;margin:0 0 14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0d1726;border:1px solid var(--line);border-radius:13px;padding:13px}.stat strong{display:block;font-size:25px;color:var(--accent2)}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:9px;background:#26364a;border-radius:99px;overflow:hidden;margin:15px 0 7px}.bar{height:100%;width:0;background:linear-gradient(90deg,#51bd93,#a5ebc9);transition:width .2s}
+.small{font-size:12px;color:var(--muted)}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.day{border:1px solid var(--line);border-radius:12px;background:#0e1929;color:var(--text);padding:10px 4px;cursor:pointer;text-align:center;min-height:62px}.day:hover{border-color:var(--accent)}.day.active{outline:2px solid var(--accent);background:#18352f}.day.done:after{content:"✓";display:block;color:var(--accent);font-weight:900}.day .num{font-weight:800}.day .label{display:block;color:var(--muted);font-size:10px}
+.habit{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid #26364a}.habit:last-child{border:0}.habit input{width:18px;height:18px;margin:3px 0 0;accent-color:#62c99d}.habit label{cursor:pointer;flex:1}.habit label span{display:block;color:var(--muted);font-size:12px}
+textarea,input[type=text],select{width:100%;background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}textarea{min-height:78px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.btn{border:1px solid var(--line);background:#1b2a3e;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}.btn.primary{background:var(--accent);color:#092016;border-color:var(--accent)}.btn.danger{color:var(--danger)}.btn:hover{filter:brightness(1.1)}
+.note{border-left:3px solid var(--gold);padding:10px 13px;background:#2a251a;border-radius:0 10px 10px 0;color:#e9d8b6;font-size:13px;margin-top:14px}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.days{gap:6px}.day{min-height:56px;padding:8px 2px}.card{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="eyebrow">Personal habit tracker</div><h1>21-Day Reset</h1><div class="sub">A simple daily check-in to help you step away from porn, manage urges, and build routines that support the life you want.</div></div>
+    <div class="pill">Private • Saved on this device</div>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Your progress</h2>
+      <div class="stats">
+        <div class="stat"><strong id="completed">0/21</strong><span>Days completed</span></div>
+        <div class="stat"><strong id="streak">0</strong><span>Current check-in streak</span></div>
+        <div class="stat"><strong id="percent">0%</strong><span>Habits completed today</span></div>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="small" id="progressText">Start with today. Consistency matters more than perfection.</div>
+    </div>
+    <div class="card">
+      <h2>Daily intention</h2>
+      <p class="small">Choose one small action that will make today easier.</p>
+      <input id="intention" type="text" maxlength="140" placeholder="e.g. Keep my phone outside the bedroom">
+      <div class="note">An urge is a feeling, not an instruction. Pause, change your environment, and choose your next action.</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Choose a day</h2>
+    <div class="days" id="days"></div>
+    <p class="small" style="margin:12px 0 0">Select any day to review or update its check-in. Your entries stay in this browser on this device.</p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2 id="dayTitle">Day 1 check-in</h2>
+      <div id="habits"></div>
+    </div>
+    <div class="card">
+      <h2>Urge check-in</h2>
+      <label class="small" for="urge">Did you experience an urge today?</label>
+      <select id="urge" style="margin:6px 0 12px">
+        <option value="">Choose one</option><option>No</option><option>Yes — managed it</option><option>Yes — acted on it</option>
+      </select>
+      <label class="small" for="trigger">What was the main trigger?</label>
+      <input id="trigger" type="text" maxlength="160" placeholder="Boredom, stress, loneliness…" style="margin:6px 0 12px">
+      <label class="small" for="response">What did you do next?</label>
+      <textarea id="response" placeholder="Went for a walk, put my phone away, called a friend…"></textarea>
+      <div style="height:14px"></div>
+      <label class="small" for="reflection">A short reflection</label>
+      <textarea id="reflection" placeholder="What went well? What could I change tomorrow?"></textarea>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="save">Save check-in</button>
+        <button class="btn" id="today">Go to today</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>When an urge hits</h2>
+    <div class="row">
+      <div><strong>1. Pause</strong><div class="small">Put the phone down and take a few slow breaths.</div></div>
+      <div><strong>2. Move</strong><div class="small">Leave the room, walk, stretch, or do a few push-ups.</div></div>
+      <div><strong>3. Delay</strong><div class="small">Give yourself 10–15 minutes before deciding what to do.</div></div>
+    </div>
+    <div class="note">A lapse does not erase your progress. Record what happened without judging yourself, identify the trigger, and return to your plan at the next opportunity.</div>
+  </section>
+
+  <div class="row" style="margin-top:16px">
+    <button class="btn" id="export">Export my data (JSON)</button>
+    <button class="btn danger" id="reset">Reset all tracker data</button>
+  </div>
+  <footer>This tracker is a self-reflection tool, not a medical treatment. There is no scientifically guaranteed 21-day “dopamine reset.”</footer>
+</div>
+<script>
+const KEY='twentyOneDayResetTracker_v1';
+const habitList=[
+ ['No pornography','Avoid porn and intentional searches for sexual content.'],
+ ['Kept my phone away from bed','Make the easiest choice the healthier one.'],
+ ['Moved my body','Walk, exercise, stretch, or do another physical activity.'],
+ ['Focused on something meaningful','Study, work, create, or practise a useful skill.'],
+ ['Limited mindless scrolling','Use social media intentionally rather than automatically.'],
+ ['Had a steady sleep routine','Aim for a consistent bedtime and enough sleep.']
+];
+let data=load(), selected=1;
+function blankDay(){return {checks:habitList.map(()=>false),urge:'',trigger:'',response:'',reflection:'',intention:'',saved:false}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return {days:{}}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function entry(n){if(!data.days[n])data.days[n]=blankDay();return data.days[n]}
+function renderDays(){
+ const box=document.getElementById('days');box.innerHTML='';
+ for(let n=1;n<=21;n++){
+  const e=entry(n),done=e.checks.every(Boolean);
+  const b=document.createElement('button');b.className='day'+(selected===n?' active':'')+(done?' done':'');
+  b.innerHTML=`<span class="num">${n}</span><span class="label">${done?'Complete':'Day '+n}</span>`;
+  b.addEventListener('click',()=>{selected=n;render()});box.appendChild(b);
+ }
+}
+function renderStats(){
+ const completed=Array.from({length:21},(_,i)=>i+1).filter(n=>entry(n).checks.every(Boolean)).length;
+ let streak=0;for(let n=21;n>=1;n--){if(entry(n).saved||entry(n).checks.some(Boolean))streak++;else if(streak)break}
+ const e=entry(selected),pct=Math.round(e.checks.filter(Boolean).length/habitList.length*100);
+ document.getElementById('completed').textContent=completed+'/21';
+ document.getElementById('streak').textContent=streak;
+ document.getElementById('percent').textContent=pct+'%';
+ document.getElementById('bar').style.width=(completed/21*100)+'%';
+ document.getElementById('progressText').textContent=completed===21?'You completed all 21 daily checklists. Keep building on what worked.':`${21-completed} day checklist${21-completed===1?'':'s'} left to complete. Progress is built one day at a time.`;
+}
+function render(){
+ renderDays();renderStats();
+ const e=entry(selected);
+ document.getElementById('dayTitle').textContent='Day '+selected+' check-in';
+ const habits=document.getElementById('habits');habits.innerHTML='';
+ habitList.forEach((h,i)=>{
+  const div=document.createElement('div');div.className='habit';
+  const cb=document.createElement('input');cb.type='checkbox';cb.id='h'+i;cb.checked=!!e.checks[i];
+  cb.addEventListener('change',()=>{e.checks[i]=cb.checked;persist();renderStats();renderDays()});
+  const label=document.createElement('label');label.htmlFor='h'+i;label.innerHTML=`${h[0]}<span>${h[1]}</span>`;
+  div.append(cb,label);habits.appendChild(div);
+ });
+ document.getElementById('urge').value=e.urge||'';
+ document.getElementById('trigger').value=e.trigger||'';
+ document.getElementById('response').value=e.response||'';
+ document.getElementById('reflection').value=e.reflection||'';
+ document.getElementById('intention').value=e.intention||'';
+}
+document.getElementById('save').onclick=()=>{
+ const e=entry(selected);e.urge=document.getElementById('urge').value;e.trigger=document.getElementById('trigger').value;
+ e.response=document.getElementById('response').value;e.reflection=document.getElementById('reflection').value;
+ e.intention=document.getElementById('intention').value;e.saved=true;persist();render();alert('Check-in saved on this device.');
+};
+document.getElementById('today').onclick=()=>{selected=Math.min(21,Math.max(1,new Date().getDate()<=21?new Date().getDate():1));render()};
+document.getElementById('export').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='21-day-reset-tracker-data.json';a.click();URL.revokeObjectURL(url);
+};
+document.getElementById('reset').onclick=()=>{
+ if(confirm('Delete all 21-day tracker entries saved in this browser? This cannot be undone.')){
+  localStorage.removeItem(KEY);data={days:{}};selected=1;render();
+ }
+};
+render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.log("Offline setup unavailable:", err));
+  });
+}
+</script>
+</body>
+</html>
